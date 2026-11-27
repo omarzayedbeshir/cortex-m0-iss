@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """iss.py -- CSCE 2303 Cortex-M0 simulator skeleton.   Run: python3 iss.py prog.dump"""
+from math import exp
 import sys
 import argparse
 import decoder
-from cpu import CPU, execute
-from Memory import *
+from cpu import CPU, CPUExceptoin, execute
+from Memory import *    
 import Memory
 from contextlib import nullcontext
 import re
@@ -65,24 +66,6 @@ def load_dump(path):
         else: # if line is empty after we removed new lines and spaces or any of cases not above 
             continue
 
-def reset():
-    cpu.r[:] = [0] * 16
-    cpu.N = cpu.Z = cpu.C = cpu.V = False
-    cpu.instret = 0
-
-
-    cpu.r[13] = read_mem(0, 4) & 0xFFFFFFFC # initial sp
-    pc = read_mem(4, 4) # reset vector
-    cpu.r[15] = pc # diagnostic uses the reset vector
-    if not (pc & 1):
-        fault("INVSTATE")
-    cpu.r[15] = pc & ~1
-    cpu.r[14] = 0xFFFFFFFF
-
-
-def set_nz(x):
-    cpu.N = x >> 31
-    cpu.Z = int(x == 0)
 
 stdin_data = None
 std_pointer = 0
@@ -127,18 +110,65 @@ def svc(n):
         if (token):
             value = int(token)
         cpu.r[0] = value & 0xFFFFFFFF
-    elif (n == 0x22):
-        pass
-    elif (n == 0x23):
-        pass
-    elif (n == 0x30):
-        pass
+    elif n == 0x22:                            # READ
+        descriptor, address, count = cpu.r[:3]
+        if descriptor != 0:
+            cpu.r[0] = 0xFFFFFFF7
+            return
+        if count == 0:
+            cpu.r[0] = 0
+            return
+
+        if stdin_data is None:
+            stdin_data = sys.stdin.buffer.read()
+        data = stdin_data[std_pointer:std_pointer + count]
+        bytes_read = len(data)
+        if bytes_read == 0:
+            cpu.r[0] = 0
+            return
+
+        if address < RAM_BASE or address + bytes_read > RAM_BASE + RAM_SIZE:
+            raise MemError("BUS")
+        for offset, byte in enumerate(data):
+            write_mem(address + offset, byte, 1)
+        std_pointer += bytes_read
+        cpu.r[0] = bytes_read
+    elif n == 0x23:                            # WRITE
+        descriptor, address, count = cpu.r[:3]
+        if descriptor not in (1, 2):
+            cpu.r[0] = 0xFFFFFFF7
+            return
+        if count == 0:
+            cpu.r[0] = 0
+            return
+
+        buffer, offset = region(address)
+        if buffer is None or offset + count > len(buffer):
+            raise MemError("BUS")
+        if descriptor == 1:
+            stream = sys.stdout
+        else:
+            stream = sys.stderr
+        stream.buffer.write(buffer[offset:offset + count])
+        cpu.r[0] = count
+    elif n == 0x30:                            # INSTRET
+        count = cpu.instret + 1
+        cpu.r[0] = count & 0xFFFFFFFF
+        cpu.r[1] = (count >> 32) & 0xFFFFFFFF
     elif (n == 0x31):
         pass
     elif (n == 0x32):
         pass
-    elif (n == 0x40):
-        pass
+    elif n == 0x40:                            # DUMP_REGS
+        names = (*TRACE_REGISTERS, "pc")
+        fields = []
+        for name, value in zip(names, cpu.r):
+            fields.append(f"{name}={value:08x}")
+        flags = f"{int(cpu.N)}{int(cpu.Z)}{int(cpu.C)}{int(cpu.V)}"
+        fields.append(f"NZCV={flags}")
+        output = " ".join(fields) + "\n"
+        sys.stderr.buffer.write(output.encode("ascii"))
+        sys.stderr.buffer.flush()
     elif (n == 0x41):
         pass
     elif (n == 0x42):
@@ -224,6 +254,7 @@ def step(trace=None):
    
     cpu.r[15] = nxt & 0xFFFFFFFF
     cpu.instret += 1
+    cpu.cycles += cpu.instrCycles(cpu, instr)
     if trace is not None:
         write_trace_entry(trace, pc, hw, hw2, before, writes)
   
@@ -294,8 +325,11 @@ def main():
     if args.disasm:
         disassemble_text()
         return
-
-    reset()
+    
+    try:
+        cpu.reset()
+    except CPUExceptoin as error:
+        fault(str(error))
     
     
     trace_context = (
@@ -306,6 +340,7 @@ def main():
     
 
     with trace_context as trace:
+        reset()
         while True:
             if cpu.instret >= args.max_instr:
                 print(f"LIMIT at pc=0x{cpu.r[15]:08x}", file=sys.stderr)

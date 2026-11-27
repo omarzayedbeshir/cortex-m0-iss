@@ -926,9 +926,13 @@ def decode(hw: int, hw2: Optional[int] = None) -> INSTRUCTION:
 
 COND_NAMES = ("eq", "ne", "cs", "cc", "mi", "pl", "vs", "vc", "hi", "ls", "ge", "lt", "gt", "le")
 
-
-
 def register(r: int) -> str:
+    if r == 10: 
+        return "sl"
+    if r == 11: 
+        return "fp"
+    if r == 12: 
+        return "ip"
     if r == 13:
         return "sp"
     if r == 14:
@@ -936,6 +940,7 @@ def register(r: int) -> str:
     if r == 15:
         return "pc"
     return f"r{r}"
+
 
 def register_list(mask: int) -> str:
     regs = [register(i) for i in range(16) if (mask >> i) & 1]
