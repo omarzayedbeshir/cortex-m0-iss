@@ -665,4 +665,4 @@ def handleFlags_LS(cpu: CPU, res, num, shift, shiftLeft=1):
 
 
 
-        
+
