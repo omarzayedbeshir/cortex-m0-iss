@@ -44,3 +44,7 @@
 - Implemented `READ` and `WRITE`, including descriptor checks and buffer validation. `READ` shares the console input cursor, and `WRITE` supports both stdout and stderr.
 - Implemented `INSTRET` with a 64-bit count that includes the current SVC, and `DUMP_REGS` with labeled registers and NZCV on stderr.
 - Added six regression tests covering `READ` bounds and shared input, writes into ROM by `READ`, `WRITE` buffer validation, `INSTRET`, `DUMP_REGS`, and reset-fault tracing.
+### Youssef Bawahab (member B)
+- Working on  counting CYCLES extention by adding instrCycles() into cpu, and editing BL, conditional B, unconditional B, BL, BX, BLX, ADD or MOV to pc.
+- Edit iss.py to correctly handle reset() call and have a centralized cpu class with reset(), instrCycles, flags inside it.
+- Adding 4 tests with their expected output and exit status, aimed at the corners: 0xFFFFFFFF + 1 and its carry, signed overflow on ADDS and SUBS, register shifts functions calls and branch tests. 
