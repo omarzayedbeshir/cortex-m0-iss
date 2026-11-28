@@ -1,4 +1,4 @@
-from __future__ import annotations 
+
 from instruction import *
 
 
@@ -43,7 +43,7 @@ def write_mem(addr, value, size):
     #___________________ Load and Store  operations __________
 
 # Determine the Address to load or store: 
-def Address(instr: INSTRUCTION, cpu: CPU) -> None:
+def Address(instr: INSTRUCTION, cpu) -> None:
     if instr.isImm: 
         if instr.rs1 == 15 :     # cases where base address is PC
             base = (cpu.r[15] + 4) & 0xFFFFFFFC  # to make the base aligned, we set bit 0, 1 = zero 
@@ -55,7 +55,7 @@ def Address(instr: INSTRUCTION, cpu: CPU) -> None:
 
 
 
-def store(instr: INSTRUCTION, cpu: CPU ) -> None :
+def store(instr: INSTRUCTION, cpu ) -> None :
     s_address = Address(instr, cpu)
     op = instr.op
     val = cpu.r[instr.rt]
@@ -66,9 +66,11 @@ def store(instr: INSTRUCTION, cpu: CPU ) -> None :
         write_mem(s_address, val & 0xFFFF, 2)   # storing half word, lower 16 bits
     elif op == Op.STRB:
         write_mem(s_address, val & 0xFF, 1)     # storing byte , lower 8 bits
+
+    instr.memory_accesses = 1
             
 
-def load(instr: INSTRUCTION, cpu: CPU ) -> None:
+def load(instr: INSTRUCTION, cpu ) -> None:
 
     l_address = Address(instr, cpu)
     op = instr.op
@@ -81,16 +83,16 @@ def load(instr: INSTRUCTION, cpu: CPU ) -> None:
         val = read_mem(l_address, 1)    # loading byte
     elif op == Op.LDRSH:
         val = read_mem(l_address, 2)    # loading Signed halfword
-        if val & 0x8000:
-            val -= 0x10000
+        if val & 0x8000: # if 16th bit 1 , -ve
+            val = -((~val + 1) & 0xFFFF) # use 2'th complement to get the magnitute 
     elif op == Op.LDRSB:
         val = read_mem(l_address, 1)    # loading signed byte
-        if val & 0x80:
-            val -= 0x100
+        if val & 0x80: # if 8th bit 1 , -ve
+            val = -((~val + 1) & 0xFF)       
 
 
     cpu.r[instr.rt] = val & 0xFFFFFFFF  # rt is the register receiving data (I used rt as in the manual)
-
+    instr.memory_accesses = 1 # it is always 1 as above instr. access memory only once per instruction. 
 
 
 
@@ -101,6 +103,7 @@ def loadMult(instr, cpu) -> None:
     for i in range(8):          # checking registers bit by bit to determine affected ones
         if (instr.registers >> i) & 1:  
             cpu.r[i] = read_mem(l_address, 4)
+            instr.memory_accesses += 1 # for each read, one access to memory
             l_address = (l_address + 4) & 0xFFFFFFFF    # to restrict it to 32 bits as register length 
 
     # Writeback occurs only if Rn is not in the loaded register list
@@ -117,6 +120,7 @@ def StorMult(instr, cpu) -> None:
     for i in range(8):
         if (instr.registers >> i) & 1:
             write_mem(s_address, cpu.r[i], 4)    # if true so we write on 
+            instr.memory_accesses += 1    # for each write, one access to memory
             s_address = (s_address + 4) & 0xFFFFFFFF      # to restrict it to 32 bits as register length 
 
     cpu.r[instr.rs1] = s_address
@@ -132,6 +136,7 @@ def exec_push(instr, cpu) -> None:
     for i in range(16):
         if (instr.registers >> i) & 1: # identifying which regs to push to stack
             write_mem(address, cpu.r[i], 4)
+            instr.memory_accesses += 1 #    # for each write, one access to memory
             address = (address + 4) & 0xFFFFFFFF
 
 
@@ -142,6 +147,7 @@ def exec_pop(instr, cpu, nxt: int) -> int:
     for i in range(16):
         if (instr.registers >> i) & 1:   # identifying which regs to pop from stack
             val = read_mem(address, 4)
+            instr.memory_accesses += 1 #  for each read, one access to memory
             if i == 15:  
                 if not (val & 1):
                     raise MemError("INVSTATE")

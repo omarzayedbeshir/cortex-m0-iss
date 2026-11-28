@@ -522,6 +522,10 @@ def REV(instr: INSTRUCTION, cpu: CPU):
     cpu.r[instr.rd] = mask32(res)
     
     return 
+
+def NOP():
+    pass
+
  
     
 #helper functino
