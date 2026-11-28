@@ -326,10 +326,7 @@ def main():
         disassemble_text()
         return
     
-    try:
-        cpu.reset()
-    except CPUExceptoin as error:
-        fault(str(error))
+    
     
     
     trace_context = (
@@ -340,7 +337,10 @@ def main():
     
 
     with trace_context as trace:
-        cpu.reset()
+        try:
+         cpu.reset()
+        except CPUExceptoin as error:
+         fault(str(error))
         while True:
             if cpu.instret >= args.max_instr:
                 print(f"LIMIT at pc=0x{cpu.r[15]:08x}", file=sys.stderr)
