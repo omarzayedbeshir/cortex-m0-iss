@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """iss.py -- CSCE 2303 Cortex-M0 simulator skeleton.   Run: python3 iss.py prog.dump"""
-import sys
-sys.stdout.reconfigure(newline="\n")
 from math import exp
+import sys
 import argparse
 import decoder
 from cpu import CPU, CPUExceptoin, execute
