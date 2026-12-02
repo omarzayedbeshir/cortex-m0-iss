@@ -10,12 +10,12 @@
 ### Mohammed Al-Kaf (member A)
 - Wrote `prog1.s` and `prog1.dump` (Thumb rewrite of the first RARS HW3 program).
 - Designed the instruction representation (`Op` enum and `INSTRUCTION` dataclass in `instruction.py`) with Youssef.
-- Wrote the Thumb instruction decoder (`decode` in `decoder.py`) covering all 43 required ARMv6-M instructions 
+- Wrote the Thumb instruction decoder (`decode` in `decoder.py`) covering all 43 required ARMv6-M instructions.
 - Wrote the disassembler (`disasm`, `register`, `register_list`) to match GNU `objdump` formatting for `--disasm`.
 
 ### Youssef Bawahab (member B)
 - Wrote `prog3.s` and `prog3.dump` (Thumb rewrite of the fourth RARS HW3 program).
-- Wrote the CPU class, instructions (shared with Moahmmed)
+- Wrote the CPU class, instructions (shared with Mohammed).
 
 
 ## CP2
@@ -28,15 +28,15 @@
 - Added the `GETCHAR`-based version of Program 2 for CP2 and wrote unit tests for console output, shared input and EOF, and exit status.
 
 ### Mohammed Al-Kaf (member A)
-- Implemented effective address calculation (`Address`) in `Memory.py` for immediate-offset, SP-relative, PC-relative, and register-offset addressing modes.
-- Implemented word load and store operations (`load`, `store`) for `LDR` and `STR`.
+- Implemented address calculation (`Address`) in `Memory.py` for immediate-offset, SP-relative, PC-relative, and register-offset addressing modes.
+- Implemented word load and store operations (`load`, `store`)
 - Implemented stack operations for `PUSH` and `POP`.
 
-
 ### Youssef Bawahab (member B)
--developoing the alu.py with Arithmetic, logic, shifts, flags and branches, including BL, BX and BLX. 
--Handling the PC and next called instructions addresses.  
--Update the CPU with the execute function and handling calling.
+- Developing the `alu.py` with arithmetic, logic, shifts, flags, and branches, including `BL`, `BX`, and `BLX`.
+- Handling the PC and next called instructions' addresses.
+- Updated the CPU with the execute function and handling calling.
+
 
 ## CP3
 
@@ -44,3 +44,16 @@
 - Implemented `READ` and `WRITE`, including descriptor checks and buffer validation. `READ` shares the console input cursor, and `WRITE` supports both stdout and stderr.
 - Implemented `INSTRET` with a 64-bit count that includes the current SVC, and `DUMP_REGS` with labeled registers and NZCV on stderr.
 - Added six regression tests covering `READ` bounds and shared input, writes into ROM by `READ`, `WRITE` buffer validation, `INSTRET`, `DUMP_REGS`, and reset-fault tracing.
+
+### Mohammed Al-Kaf (member A)
+- Worked with Youssef to account for memory accesses during load/store operations in the cycle counter.
+- Added four corner-case tests with their expected outputs and exit statuses:
+  - Fault precedence verifying that an address that is both unaligned and unmapped raises `UNALIGNED` per the handout (`test_unaligned_unmapped`).
+  - Base register writeback behavior for load/store multiple (`LDMIA`/`STMIA`) instructions (`test_ldm_stm_wb`).
+  - PC-relative addressing and alignment with ARMv6-M rules (`test_pc_relative`).
+  - Bus overflow edge case when iterating past the upper memory boundary (`test_bus_overflow`).
+
+### Youssef Bawahab (member B)
+- Working on counting CYCLES extension by adding `instrCycles()` into CPU, and editing `BL`, conditional `B`, unconditional `B`, `BX`, `BLX`, and `ADD` or `MOV` to PC.
+- Edited `iss.py` to correctly handle `reset()` call and have a centralized CPU class with `reset()`, `instrCycles`, and flags inside it.
+- Added 4 tests with their expected output and exit status, aimed at the corners: `0xFFFFFFFF + 1` and its carry, signed overflow on `ADDS` and `SUBS`, register shifts, function calls, and branch tests.

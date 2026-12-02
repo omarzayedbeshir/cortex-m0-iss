@@ -78,6 +78,7 @@ def execute ( instr: INSTRUCTION, cpu: CPU, nxt):
       case "UXTB" : alu.UXTB(instr, cpu)
       case "UXTH" : alu.UXTH(instr, cpu)
       case "REV"  : alu.REV(instr, cpu)
+      case "NOP"  : alu.NOP()
 
        #____ load, store, push, pop 
 
