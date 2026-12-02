@@ -1,0 +1,10 @@
+#size in bytes
+Metric						Thumb Hand		Thumb C		RV32I Hand		RV32I C
+Input						15				15			15				15
+Expected result				610				610			610				610
+Code size (bytes)			42 (x2A)		584(0x248)	72(0x48)		992(0x3E0)
+Executed instructions		22682						20709
+M0 cycles					40,434			
+M0 CPI						1.783				
+M0+ cycles					35502			
+M0+ CPI						1.565				
