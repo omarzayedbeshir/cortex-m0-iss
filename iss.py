@@ -69,6 +69,9 @@ def load_dump(path):
 
 stdin_data = None
 std_pointer = 0
+DEFAULT_SEED = 2463534242
+rand_state = DEFAULT_SEED
+trace_enabled = True
 
 # i hate re, if someone finds an issue with it plz tell me
 INTEGER_INPUT = re.compile(rb"[ \t\n\r\v\f]*([+-]?[0-9]+)?")
@@ -76,6 +79,7 @@ INTEGER_INPUT = re.compile(rb"[ \t\n\r\v\f]*([+-]?[0-9]+)?")
 
 def svc(n):
     global stdin_data, std_pointer
+    global rand_state, trace_enabled
     
     if n == 0x00:                              # EXIT
         return cpu.r[0] & 0xFF
@@ -159,8 +163,11 @@ def svc(n):
         count = cpu.cycles + 1
         cpu.r[0] = count & 0xFFFFFFFF
         cpu.r[1] = (count >> 32) & 0xFFFFFFFF
-    elif (n == 0x32):
-        pass
+    elif n == 0x32:                            # RAND
+        rand_state ^= (rand_state << 13) & 0xFFFFFFFF
+        rand_state ^= rand_state >> 17
+        rand_state ^= (rand_state << 5) & 0xFFFFFFFF
+        cpu.r[0] = rand_state
     elif n == 0x40:                            # DUMP_REGS
         names = (*TRACE_REGISTERS, "pc")
         fields = []
@@ -171,15 +178,22 @@ def svc(n):
         output = " ".join(fields) + "\n"
         sys.stderr.buffer.write(output.encode("ascii"))
         sys.stderr.buffer.flush()
-    elif (n == 0x41):
-        pass
-    elif (n == 0x42):
-        pass
-    elif (n == 0x43):
-        pass
-    
-
-    # TODO: the other services in section 5 of the handout
+    elif n == 0x41:                            # DUMP_MEM
+        address, count = cpu.r[:2]
+        if count == 0:
+            return
+        buffer, offset = region(address)
+        if buffer is None or offset + count > len(buffer):
+            raise MemError("BUS")
+        for start in range(0, count, 16):
+            end = min(start + 16, count)
+            row = buffer[offset + start:offset + end]
+            sys.stderr.buffer.write(f"{address + start:08x}: {row.hex(' ')}\n".encode("ascii"))
+        sys.stderr.buffer.flush()
+    elif n == 0x42:                            # TRACE_ON
+        trace_enabled = True
+    elif n == 0x43:                            # TRACE_OFF
+        trace_enabled = False
     else:
         fault("UNDEFINED")
 
@@ -257,7 +271,8 @@ def step(trace=None):
     cpu.r[15] = nxt & 0xFFFFFFFF
     cpu.instret += 1
     cpu.cycles += cpu.instrCycles(instr)
-    if trace is not None:
+    # Apply the state after execution so TRACE_ON appears and TRACE_OFF is skipped.
+    if trace is not None and trace_enabled:
         write_trace_entry(trace, pc, hw, hw2, before, writes)
   
     return exit_status
@@ -267,7 +282,7 @@ def parse_args(argv):
     p.add_argument("--disasm", action="store_true")
     p.add_argument("--trace", metavar="FILE")
     p.add_argument("--max-instr", type=int, default=100_000_000)
-    p.add_argument("--seed", type=int, default=2463534242)
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
     p.add_argument("--cpu", choices=("m0", "m0plus"), default="m0")
     p.add_argument("program")
     return p.parse_args(argv)
@@ -319,8 +334,11 @@ def disassemble_text():
 
 
 def main():
+    global rand_state, trace_enabled
     args = parse_args(sys.argv[1:])
     cpu.branchPenality = 1 if args.cpu == "m0plus" else 2
+    rand_state = args.seed & 0xFFFFFFFF
+    trace_enabled = True
 
 
     load_dump(args.program)
