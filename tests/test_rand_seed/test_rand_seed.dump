@@ -1,0 +1,9 @@
+
+Hex dump of section '.vectors':
+  0x00000000 00000420 01010000                   ... ....
+
+
+Hex dump of section '.text':
+  0x00000100 032432df 13df0a20 10df013c f9d10020 .$2.... ...<... 
+  0x00000110 00df                                ..
+
