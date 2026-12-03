@@ -152,6 +152,7 @@ def exec_pop(instr, cpu, nxt: int) -> int:
                 if not (val & 1):
                     raise MemError("INVSTATE")
                 nxt = val & ~1
+                instr.branch_taken = True
             else:
                 cpu.r[i] = val
             address = (address + 4) & 0xFFFFFFFF

@@ -28,7 +28,6 @@ class CPU:
         self.N = self.Z = self.C = self.V = False
         self.instret = 0
         self.cycles = 0
-        self.branchPenality = 2
 
         self.r[13] = read_mem(0, 4) & 0xFFFFFFFC # initial sp
         pc = read_mem(4, 4) # reset vector
@@ -40,8 +39,10 @@ class CPU:
     
     
     def instrCycles(self, instr: INSTRUCTION):
-        cyl = 1 + instr.memory_accesses + (self.branchPenality if instr.branch_taken else 0) + ( 1 if instr.op=="BL" else 0) 
-        return cyl
+        if instr.op == Op.SVC:
+            return 1
+        branch_cycles = self.branchPenality if instr.branch_taken else 0
+        return 1 + instr.memory_accesses + branch_cycles + (instr.op == Op.BL)
    
     
       
