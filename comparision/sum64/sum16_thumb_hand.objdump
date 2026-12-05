@@ -1,0 +1,49 @@
+
+sum16_thumb_hand.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00000100 <_start>:
+ 100:	4c0b      	ldr	r4, [pc, #44]	; (130 <_start+0x30>)
+ 102:	df31      	svc	49	; 0x31
+ 104:	4605      	mov	r5, r0
+ 106:	4620      	mov	r0, r4
+ 108:	f000 f814 	bl	134 <sum16>
+ 10c:	4606      	mov	r6, r0
+ 10e:	460f      	mov	r7, r1
+ 110:	df31      	svc	49	; 0x31
+ 112:	1b45      	subs	r5, r0, r5
+ 114:	4638      	mov	r0, r7
+ 116:	df13      	svc	19
+ 118:	2020      	movs	r0, #32
+ 11a:	df10      	svc	16
+ 11c:	4630      	mov	r0, r6
+ 11e:	df13      	svc	19
+ 120:	200a      	movs	r0, #10
+ 122:	df10      	svc	16
+ 124:	4628      	mov	r0, r5
+ 126:	df12      	svc	18
+ 128:	200a      	movs	r0, #10
+ 12a:	df10      	svc	16
+ 12c:	2000      	movs	r0, #0
+ 12e:	df00      	svc	0
+ 130:	00000150 	.word	0x00000150
+
+00000134 <sum16>:
+ 134:	b430      	push	{r4, r5}
+ 136:	2100      	movs	r1, #0
+ 138:	2200      	movs	r2, #0
+ 13a:	2310      	movs	r3, #16
+
+0000013c <sum_loop>:
+ 13c:	6804      	ldr	r4, [r0, #0]
+ 13e:	6845      	ldr	r5, [r0, #4]
+ 140:	1912      	adds	r2, r2, r4
+ 142:	4169      	adcs	r1, r5
+ 144:	3008      	adds	r0, #8
+ 146:	3b01      	subs	r3, #1
+ 148:	d1f8      	bne.n	13c <sum_loop>
+ 14a:	4610      	mov	r0, r2
+ 14c:	bc30      	pop	{r4, r5}
+ 14e:	4770      	bx	lr
