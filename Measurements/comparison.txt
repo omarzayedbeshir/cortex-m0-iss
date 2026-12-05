@@ -1,0 +1,12 @@
+measure:							riscv				thumb		    	c 
+
+count_chars: 
+
+.text size:						=0x38				=0x1a				 =0x18
+dynamic inst  count:			111-21 -2 =88		103-4-1 =98			113-12-1 =100
+
+
+
+bubble_sort: 
+
+.text size:						=0x60			=0x2a					  =0x30 

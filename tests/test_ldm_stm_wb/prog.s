@@ -1,5 +1,3 @@
-@ main(void) is not used: this image enters at _start.
-@ CSCE 2303 assembly template. Keep the vector table; write your program after _start.
         .syntax unified
         .cpu    cortex-m0
         .thumb
@@ -45,11 +43,7 @@ fail:   ldr     r0, =msg_fail
         movs    r0, #1
         svc     #0x00             @ EXIT
 
-        .section .rodata
-msg_pass:
-        .asciz  "PASS\n"
-msg_fail:
-        .asciz  "FAIL\n"@ main(void) is not used: this image enters at _start.
+
 @ CSCE 2303 assembly template. Keep the vector table; write your program after _start.
         .syntax unified
         .cpu    cortex-m0
@@ -87,14 +81,17 @@ _start: ldr     r0, =0x20001000   @ RAM base address
         bne     fail
 
 pass:   ldr     r0, =msg_pass
-        svc     #0x11             @ PUTS
+        svc     #0x11             
         movs    r0, #0
         svc     #0x00             @ EXIT
 
 fail:   ldr     r0, =msg_fail
-        svc     #0x11             @ PUTS
+        svc     #0x11             
         movs    r0, #1
         svc     #0x00             @ EXIT
+
+
+
 
         .section .rodata
 msg_pass:
