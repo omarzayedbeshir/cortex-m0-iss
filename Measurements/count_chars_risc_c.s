@@ -1,32 +1,19 @@
-.data 
-msg: .asciz "Enter a string \n"
-newLine: .asciz "\n"
-size: .space 100
+.data
+test_str: .asciz "Hello World\n"
 
-.text 
+.text
 .globl main
+main:
+    la      a0, test_str
+    call    Count_Chars
 
-main: 
-# Enter a string: 
-la a0, msg
-call print_string
+    li      a7, 1           # print_int (outputs 11)
+    ecall
 
-# indicate size of string
-la a0, size 
-li a1, 100 
+    li      a7, 10          # exit
+    ecall
 
-call read_string
-la a0, size
-
-call Count_Chars		
-
-li a7, 1
-ecall
-
-# Terminate Program 
-li a7, 10
-ecall 
-
+# --- Unmodified Compiler Explorer -O2 Output ---
 Count_Chars:
     lbu     a5, 0(a0)
     mv      a4, a0
@@ -43,13 +30,3 @@ Count_Chars:
     ret
 .L11:
     ret
-
-print_string:
-li a7, 4
-ecall 
-jalr x0, ra, 0
-
-read_string: 
-li a7, 8
-ecall 
-jalr x0, ra, 0

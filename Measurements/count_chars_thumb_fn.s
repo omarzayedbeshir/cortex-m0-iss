@@ -1,10 +1,7 @@
-.syntax unified
-.cpu    cortex-m0
-.thumb
-
+.syntax unified 
 .text
 .thumb_func
-.globl Count_Chars
+.global count_chars
 
 Count_Chars:
         push    {r4}              @ 
@@ -13,7 +10,7 @@ loop1:  ldrb    r1, [r0]          @ current char from string
         cmp     r1, #0            @  exit (end of string)
         beq     loop2
         cmp     r1, #10           @ exlude enter hit
-        beq     2f
+        beq     loop2
         adds    r4, r4, #1        @ length++
         adds    r0, r0, #1        @ move to next char
         b       loop1

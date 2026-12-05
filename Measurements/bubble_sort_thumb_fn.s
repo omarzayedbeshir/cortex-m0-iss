@@ -1,10 +1,7 @@
-.syntax unified
-.cpu    cortex-m0
-.thumb
-
+.syntax unified 
 .text
 .thumb_func
-.globl bubble_sort
+.global bubble_sort
 
 bubble_sort:
         @ r0 = N, r1 = base address
