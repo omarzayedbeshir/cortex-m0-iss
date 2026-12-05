@@ -1,14 +1,13 @@
     .syntax unified
-            .cpu    cortex-m0
-            .thumb
+        .cpu    cortex-m0
+        .thumb
 
-            .section .vectors, "a"
-            .word   0x20040000        @ initial sp
-            .word   _start            @ reset vector
+        .text
+        .word   0x20040000        @ initial sp
+        .word   _start            
 
-            .text
-            .thumb_func
-            .global _start
+        .thumb_func
+        .global _start
     _start: 
         @  check if SP is masked to be 0x20001000 when using the initial value of 0x20001003 
         ldr  r0, =0x20001003
