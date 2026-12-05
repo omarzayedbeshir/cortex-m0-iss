@@ -369,6 +369,7 @@ def main():
 
             exit_status = step(trace)
             if exit_status is not None:
+                
                 sys.exit(exit_status)
 
 
