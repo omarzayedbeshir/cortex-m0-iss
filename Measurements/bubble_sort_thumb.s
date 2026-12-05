@@ -11,9 +11,27 @@
         .thumb_func
         .global _start
 _start:
+        svc     #0x30             @ r0 = start instructions retired
+        mov     r10, r0           @ save start instret in r10
+        svc     #0x31             @ r0 = start cycles
+        mov     r8, r0            @ save start cycles in r8
+
         movs    r0, #20
         ldr     r1, =int_array
         bl      bubble_sort
+
+        svc     #0x31             @ r0 = end cycles
+        mov     r1, r8
+        subs    r0, r0, r1        @ r0 = raw cycles (end - start)
+        svc     #0x12             @ print raw cycles
+
+        svc     #0x30             @ r0 = end instructions retired
+        mov     r1, r10
+        subs    r0, r0, r1        @ r0 = raw instructions (end - start)
+        svc     #0x12             @ print raw instructions
+
+        movs    r0, #0
+        svc     #0x00
 
         ldr     r4, =int_array
         movs    r5, #20
