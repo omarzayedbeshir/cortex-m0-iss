@@ -474,6 +474,9 @@ def handleFlags_SUB(cpu: CPU, num1, num2, borrow=0):
 def handleFlags_LS(cpu: CPU, res, input_1, shamt, shtype):
    #update N&Z
    set_nz(cpu, res)
+   
+   if(shamt==0):#no change
+        return 
    #handling C flag
    if shtype == "LSL":
         cpu.C = bool(res & 0x1_0000_0000) #BIT 32 in the result
