@@ -1,11 +1,3 @@
-## Measurement
-
-To measure only the target functions (`count_chars` and `bubble_sort`) without startup or I/O overhead, we collected our stats as follows:
-
-* **Code Size (`.text`):** Checked using assembler/linker commands (`size` / `objdump`) for our hand-written assembly files, and taken directly from Compiler Explorer for the `-O2` C code.
-* **Instruction Count:** Measured using **RARS** for RV32I and **`refiss`** for Thumb. For our simulator (`iss.py`), we generated execution traces and counted the instructions, which matched `refiss` identically.
-* **Cycles & CPI (M0 & M0+):** Taken from **`refiss`** and verified in our simulator using our cycle-counting extension (`svc #0x31`). For `Thumb C`, we ran two `.dump` files (one with the function call and one without it) and subtracted the difference (plus `bl` overhead) to get the exact function cycles.
-
 
 
 ##  `count_chars` Performance Comparison
