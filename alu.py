@@ -17,7 +17,7 @@ from instruction import INSTRUCTION, Op
       #The offset must  be sign-extended and scaled appropriately by 
       #the decoder.   
       #
-      # r[15] holds the address of the current instruction; an instruction 
+      # r[15] holds the address of the current instruction, an instruction 
       # that reads pc must see r[15] + 4.                                                          |
       #-------------------------------------------------------------------------#   
     
@@ -150,7 +150,7 @@ def CMP( instr: INSTRUCTION, cpu: CPU):
 def CMN( instr: INSTRUCTION, cpu: CPU):
      #CMN <rs1>,<rs2>
      input_1 =  mask32(cpu.r[instr.rs1])  #rs1 have the index of value
-     #check if second register is just an imm32
+     
      input_2 = mask32(cpu.r[instr.rs2])
      #update flag always
      handleFlags_ADD(cpu, input_1, input_2)
@@ -166,7 +166,7 @@ def MUL(instr: INSTRUCTION, cpu: CPU):
     res = mask32(res)
     cpu.r[instr.rd] = res
     
-    #in-palce flag update N&Z only
+    #flag update N&Z only
     set_nz(cpu, res)       
 
     return
@@ -193,7 +193,7 @@ def MOV(instr: INSTRUCTION, cpu: CPU, nxt):
     
     
     if(instr.setflags): #low registers, updates N and Z
-         #in-palce flag update N&Z only
+         #flag update N&Z only
          set_nz(cpu, res)
     
     return nxt
@@ -248,7 +248,7 @@ def BIC(instr: INSTRUCTION, cpu: CPU):
     res = input_1 &(~input_2)   # r0 & (not r1)
     cpu.r[instr.rd] = mask32(res)
     
-    #in-palce flag update N&Z only
+    #flag update N&Z only
     set_nz(cpu, res)
     
     return
@@ -342,7 +342,7 @@ def ASR(instr: INSTRUCTION, cpu: CPU):
     
     #inplace handling flags
     if(instr.setflags):
-        #in-palce flag update N&Z only
+        #flag update N&Z only
         set_nz(cpu, res)
         if(0<shiftby<32):                  
             cpu.C = bool((input_1>>(shiftby-1)) & 1)
@@ -357,8 +357,7 @@ def ROR(instr: INSTRUCTION, cpu: CPU):
     input_1 = cpu.r[instr.rs1]
     shiftby = (cpu.r[instr.rs2] & 0x0FF)    #lower 8 bits
     res = input_1
-    for i in range(shiftby):
-        
+    for i in range(shiftby):        
         bit_0 = res & 0x0000_0001 #get bit 0
         res = res >> 1            #shift R one bit
         if(bit_0 == 1):
@@ -368,7 +367,7 @@ def ROR(instr: INSTRUCTION, cpu: CPU):
     cpu.r[instr.rd]  = mask32(res)
      
     if(instr.setflags):
-       #in-palce flag update N&Z only
+       #flag update N&Z only
        set_nz(cpu, res)
        cpu.C = bool (res & 0x8000_0000) if (not shiftby==0) else cpu.C #change only when shift not zero
     
@@ -579,6 +578,7 @@ def handleFlags_LS(cpu: CPU, res, num, shift, shiftLeft=1):
         elif(shift > 32):
             cpu.C = False
     #no change when shift =0. cpu.V no need to update
+            
 def set_nz(cpu: CPU, x):
     mask32(x)
     cpu.N = x >> 31
