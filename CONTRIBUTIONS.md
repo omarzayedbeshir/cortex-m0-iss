@@ -57,3 +57,12 @@
 - Working on counting CYCLES extension by adding `instrCycles()` into CPU, and editing `BL`, conditional `B`, unconditional `B`, `BX`, `BLX`, and `ADD` or `MOV` to PC.
 - Edited `iss.py` to correctly handle `reset()` call and have a centralized CPU class with `reset()`, `instrCycles`, and flags inside it.
 - Added 4 tests with their expected output and exit status, aimed at the corners: `0xFFFFFFFF + 1` and its carry, signed overflow on `ADDS` and `SUBS`, register shifts, function calls, and branch tests.
+
+## Final
+
+### Omar Zayed (member C)
+- Implemented the `CYCLES` service and completed cycle accounting for Cortex-M0 and Cortex-M0+, including CPU-specific taken-branch penalties, the extra cycle for `BL`, and the one-cycle cost of each SVC.
+- Implemented the debugging services `TRACE_ON`, `TRACE_OFF`, `DUMP_MEM`, and `RAND`, including repeatable random sequences through `--seed`.
+- Wrote four assembly regression tests with prebuilt dumps and expected results for trace toggling, a memory dump crossing a mapped boundary, seeded random output, and cycle counting.
+- Wrote the C and hand-written Thumb and RV32I implementations for summing sixteen 64-bit integers. Measured code size and executed instructions for all four versions and CPI for the Thumb versions on both cores. Consolidated the four benchmarks into the team comparison report.
+- Documented a discrepancy between refiss and the handout for `STMIA` base-register writeback.

@@ -24,7 +24,8 @@ python3 iss.py [--disasm] [--trace FILE] [--max-instr N] [--seed N] [--cpu {m0,m
 | `--disasm` | Print the instructions in the dump's `.text` section and exit. |
 | `--trace FILE` | Write an execution trace to a file. |
 | `--max-instr N` | Limit execution to N instructions. The default is 100,000,000. Use a lower limit when debugging loops. |
-| `--seed N`, `--cpu {m0,m0plus}` | Accepted for compatibility with the course interface. Random generation and cycle timing are final-checkpoint extensions. |
+| `--seed N` | Set the 32-bit seed for `RAND`. The default is 2463534242. |
+| `--cpu {m0,m0plus}` | Select the Cortex-M0 or Cortex-M0+ cycle model. The default is `m0`. |
 
 The `--disasm` output follows the default GNU ARM `objdump` register naming. It uses `r0` through `r9`, then `sl` for `r10`, `fp` for `r11`, `ip` for `r12`, `sp` for `r13`, `lr` for `r14`, and `pc` for `r15`.
 
@@ -64,6 +65,22 @@ The trace records the instruction address and encoding, changed registers, instr
 
 `READ` and `WRITE` return `-9` for an invalid descriptor. An invalid memory range raises a `BUS` fault. `READ` checks the bytes it actually transfers.
 
+## Final extensions
+
+| SVC | Service | Behavior |
+| --- | --- | --- |
+| `0x31` | `CYCLES` | Return the 64-bit cycle count, including this SVC, with the low word in `r0` and the high word in `r1`. |
+| `0x32` | `RAND` | Return the next 32-bit xorshift value in `r0`. Use `--seed` to reproduce a sequence. |
+| `0x41` | `DUMP_MEM` | Print `r1` bytes starting at address `r0` to stderr as hex, up to 16 bytes per row. An invalid range raises a `BUS` fault. |
+| `0x42` | `TRACE_ON` | Resume tracing, including this SVC, when a trace file was requested. |
+| `0x43` | `TRACE_OFF` | Pause tracing starting with this SVC. |
+
+The course timing model charges one cycle per retired instruction and one per data-memory access. Instructions that transfer multiple registers incur one data access per register. Taken branches add two cycles on M0 or one on M0+, and `BL` adds one more cycle. Each SVC costs one cycle total. Faulting instructions add no cycles.
+
+## Thumb and RV32I comparison
+
+The [team comparison report](comparision/team_report.md) covers string length, bubble sort, recursive Fibonacci, and a 64-bit sum. It compares hand-written assembly with compiled C on both architectures and records function code size, executed instruction counts, and Thumb CPI on both Cortex cores.
+
 ## Team programs
 
 The team’s Thumb assembly sources and prebuilt dumps are in [the programs directory](programs/).
@@ -91,15 +108,15 @@ printf '4\n3\n-1\n8\n2\n' | python3 iss.py "$programs/prog3.dump"
 
 ## Verification
 
-Run the public CP1 through CP3 fixtures and the local unit tests.
+Run the public checkpoint fixtures and the local Python unit tests.
 
 ```bash
 runner=csce2303-m0-iss-student-v1.1/public-tests/run_tests.py
-python3 "$runner" --iss 'python3 iss.py' cp1 cp2 cp3
+python3 "$runner" --iss 'python3 iss.py' cp1 cp2 cp3 final
 python3 -m unittest discover -s tests -v
 ```
 
-The expected result is **38 passing public cases** (3 CP1, 9 CP2, and 26 CP3) and **9 passing unit tests**. The public runner compares disassembly for CP1 and checks output, exit status, traces, and fault or debug output where fixtures specify them for CP2 and CP3.
+The expected result is **45 passing public cases** (3 CP1, 9 CP2, 26 CP3, and 7 final) and **9 passing unit tests**. The public runner compares disassembly for CP1 and checks output, exit status, traces, and fault or debug output where specified for the execution fixtures.
 
 To check a dump against the course implementation, open [refiss v1.1](csce2303-m0-iss-student-v1.1/refiss-v1.1.html) in a browser and run the same dump with the same input.
 
@@ -111,13 +128,15 @@ The [course build guide](csce2303-m0-iss-student-v1.1/BUILDING.md) documents the
 
 | Path | Purpose |
 | --- | --- |
-| [iss.py](iss.py) | Command line, dump loading, reset, fetch loop, core services, and traces |
-| [cpu.py](cpu.py) | Registers, flags, and instruction dispatch |
+| [iss.py](iss.py) | Command line, dump loading, reset, fetch loop, SVC services, and traces |
+| [cpu.py](cpu.py) | Registers, flags, instruction dispatch, and cycle accounting |
 | [instruction.py](instruction.py) | Decoded instruction and opcode definitions |
 | [decoder.py](decoder.py) | Thumb instruction decoding and disassembly |
 | [alu.py](alu.py) | Arithmetic, logic, shifts, flags, and branch execution |
 | [Memory.py](Memory.py) | ROM and RAM, memory access, load/store addressing, and stack operations |
 | [programs/](programs/) | Team-written CP1 Thumb assembly programs and prebuilt dumps |
-| [tests/](tests/) | Team-written Python unit tests |
+| [tests/](tests/) | Team-written Python unit tests and assembly regression fixtures |
+| [comparision/](comparision/) | Benchmark implementations, measurements, and team report |
+| [Reflections/](Reflections/) | Individual project reflections |
 | [Course starter kit](csce2303-m0-iss-student-v1.1/) | Templates, reference simulator, examples, and public test fixtures |
 | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) | Team contributions by checkpoint |
