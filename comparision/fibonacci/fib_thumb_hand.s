@@ -11,25 +11,16 @@
         CMP R0, R1
         BLT fib_done
 
-        SUB SP, SP, #16 
-        MOV R2, LR
-        STR R2, [SP, #0]  
-        STR R0, [SP, #4] 
-        SUBS R0, #1      
+        PUSH    {R4, R5, R6, LR}    @save registers
+        MOVS    R4, R0
+        SUBS    R0, R4, #1      @n-1      
         BL fib   
-
-        STR R0, [SP, #8]
-        LDR R0, [SP, #4]
-
-        SUBS R0, #2 
+        MOVS    R5, R0          @save fib(n-1) in R5
+        SUBS    R0, R4, #2      @n-2
         BL fib 
-       
-        LDR R3, [SP, #8]
-        ADDS R0, R0, R3
-
-        LDR R3, [SP, #0]
-        MOV LR, R3
-        ADD SP, SP, #16
+        
+        ADDS    R0, R0, R5      @ fib(n - 2) + fib(n - 1)
+        POP     {R4, R5, R6, PC}
 
         fib_done:
             BX LR

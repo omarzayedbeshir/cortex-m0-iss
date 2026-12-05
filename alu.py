@@ -1,4 +1,5 @@
 from __future__ import annotations
+from posixpath import isabs
 from instruction import INSTRUCTION, Op
 
 
@@ -103,7 +104,6 @@ def SUB( instr: INSTRUCTION, cpu: CPU):
             
         return 
  #SBCS r0, r1     no immdiate   
-#SBCS r0, r1     no immdiate 
 def SBC( instr: INSTRUCTION, cpu: CPU):
         #SBCS <Rds>,<rs2>
         input_1 =  mask32(cpu.r[instr.rs1])  #rs1 have the index of value
@@ -120,8 +120,8 @@ def SBC( instr: INSTRUCTION, cpu: CPU):
         return     
  
  #RSBS R0, R1, #0  no immdiate other than 0 supported, always set flags
-def RSB(instr: INSTRUCTION, cpu: CPU):
-     #RSBS <Rd>,<rs1>,#0
+def RSB( instr: INSTRUCTION, cpu: CPU): 
+     #RSBS <Rd>,<rs1>,#0   negation
      input_1 = cpu.r[instr.rs1]  
      res = 0 - input_1         #negate
      
@@ -132,7 +132,6 @@ def RSB(instr: INSTRUCTION, cpu: CPU):
          
      return 
  #            
-#CMP R0, R1
 def CMP( instr: INSTRUCTION, cpu: CPU):
         #CMP <rs1>,<rs2>
         #CMP <rs1>,#<imm8>
@@ -146,31 +145,18 @@ def CMP( instr: INSTRUCTION, cpu: CPU):
         handleFlags_SUB(cpu, input_1, input_2)
             
         return 
-#CMN R0, R1, no immdiate expected
 def CMN( instr: INSTRUCTION, cpu: CPU):
      #CMN <rs1>,<rs2>
-     input_1 =  mask32(cpu.r[instr.rs1])  #rs1 have the index of value
-     
-     input_2 = mask32(cpu.r[instr.rs2])
      #update flag always
-     handleFlags_ADD(cpu, input_1, input_2)
-     
+     handleFlags_ADD(cpu, mask32(cpu.r[instr.rs1]), mask32(cpu.r[instr.rs2]))
      return   
-#MULS r0, r1
 def MUL(instr: INSTRUCTION, cpu: CPU):
     #MULS <Rdm>,<rs1>,<Rdm>
-    input_1 = cpu.r[instr.rs1]
-    input_2 = cpu.r[instr.rs2]
-    
-    res = input_1 * input_2 
-    res = mask32(res)
+    res = mask32(cpu.r[instr.rs1] * cpu.r[instr.rs2] )
     cpu.r[instr.rd] = res
-    
     #flag update N&Z only
     set_nz(cpu, res)       
-
     return
-
 def MOV(instr: INSTRUCTION, cpu: CPU, nxt):
     # MOVS Rd, #imm8
     # MOV <Rd>,<rs2> (high/all registers)
@@ -181,204 +167,147 @@ def MOV(instr: INSTRUCTION, cpu: CPU, nxt):
         if(instr.rs1!=15):#NOT CP
           val = cpu.r[instr.rs1]    
         else:
-          val = cpu.r[instr.rs1]+4
-     
+          val = cpu.r[instr.rs1] + 4
     res = mask32(val)
     
-    if(instr.rd != 15):#if rd is not PC, store it in rd
+    if(instr.rd != 15):#if rd is not PC, store it in rd, check if SP
        cpu.r[instr.rd] = res & 0xFFFFFFFC if instr.rd == 13 else res
     else:#if rd is PC
         nxt = mask32((res) & 0xFFFF_FFFE)      #update nxt with bit_0 cleared  
         instr.branch_taken = True              #branch taken
-    
-    
+   
     if(instr.setflags): #low registers, updates N and Z
-         #flag update N&Z only
          set_nz(cpu, res)
     
     return nxt
-
 def ADR(instr: INSTRUCTION, cpu: CPU):
     #ADR <Rd>,<label>
-    val = ((cpu.r[15] + 4) & 0xFFFF_FFFC) + instr.imm32 # rd = (PC + 4)& 1100 + imm32
+    val = ((cpu.r[15] + 4) & 0xFFFF_FFFC) + instr.imm32 # rd = (PC + 4)& -4 + imm32
     cpu.r[instr.rd] = mask32(val)
-    
     return 
 #--------------------------- BITWISE ---------------------------------#
-#ANDS r0, r1    no immdiate expected
 def AND(instr: INSTRUCTION, cpu: CPU):
     # ANDS <Rds>,<rs2>
-    input_1 = cpu.r[instr.rs1]
-    input_2 = cpu.r[instr.rs2]
-    res = input_1 & input_2
-    cpu.r[instr.rd] = mask32(res) 
-    
-    #in-palce flag update N&Z only
+    res = cpu.r[instr.rs1] & cpu.r[instr.rs2]
+    cpu.r[instr.rd] = mask32(res)     
+    #update N&Z only
     set_nz(cpu, res)
-    
     return
-
 def ORR(instr: INSTRUCTION, cpu: CPU):
     # ORRS <Rds>,<rs2>
-    input_1 = cpu.r[instr.rs1]
-    input_2 = cpu.r[instr.rs2]
-    res = input_1 | input_2
-    cpu.r[instr.rd] = mask32(res)
-    
-    #in-palce flag update N&Z only
+    res = cpu.r[instr.rs1] | cpu.r[instr.rs2]
+    cpu.r[instr.rd] = mask32(res)    
+    #update N&Z only
     set_nz(cpu, res)
     return
-
 def EOR(instr: INSTRUCTION, cpu: CPU):
-     #EORS <Rds>,<rs2>
-    input_1 = cpu.r[instr.rs1]
-    input_2 = cpu.r[instr.rs2]
-    res = input_1 ^ input_2
-    cpu.r[instr.rd] = mask32(res)
-    
-    #in-palce flag update N&Z only
+    #EORS <Rds>,<rs2>
+    res =  cpu.r[instr.rs1] ^ cpu.r[instr.rs2]
+    cpu.r[instr.rd] = mask32(res)    
+    # update N&Z only
     set_nz(cpu, res)
-    
     return
-#bit Clear : BICS r0, r1
 def BIC(instr: INSTRUCTION, cpu: CPU):
-     #BICS <Rds>,<rs2>
-    input_1 = cpu.r[instr.rs1]
-    input_2 = cpu.r[instr.rs2]
-    res = input_1 &(~input_2)   # r0 & (not r1)
-    cpu.r[instr.rd] = mask32(res)
-    
-    #flag update N&Z only
+    #BICS <Rds>,<rs2>    #bit Clear : BICS rs1, rs2
+    res = cpu.r[instr.rs1]&(~cpu.r[instr.rs2])   # rs1 & (not rs2)
+    cpu.r[instr.rd] = mask32(res)    
+    #update N&Z only
     set_nz(cpu, res)
-    
     return
-#TST r0, r1, like AND, no store 
 def TST(instr: INSTRUCTION, cpu: CPU):
     #TST <rs1>,<rs2>
-    input_1 = cpu.r[instr.rs1]
-    input_2 = cpu.r[instr.rs2]
-    res = input_1 & input_2
-    res = mask32(res)
-    
-    #in-palce flag update N&Z only
-    set_nz(cpu, res)
-    
+    #update N&Z only
+    set_nz(cpu, cpu.r[instr.rs1] & cpu.r[instr.rs2])
     return
- 
-def MVN(instr: INSTRUCTION, cpu: CPU): #BITWISE NOT
-    #no immediate expected
+def MVN(instr: INSTRUCTION, cpu: CPU): 
+    #BITWISE NOT
     # MVNS <Rd>,<rs2>
-    val = cpu.r[instr.rs1]
-        
-    res = mask32(~val)
-    
+    res = mask32(~cpu.r[instr.rs1])
     cpu.r[instr.rd] = res
-    
-    #in-palce flag update N&Z only
+    #flag update N&Z only
     if(instr.setflags):
          set_nz(cpu, res)
     
     return
-
-
 #----------------------------- LOGICAL -----------------------------
-
-#LSLS r0, r1, #2 or LSLS r0, r1
 def LSL(instr: INSTRUCTION, cpu: CPU):
     #LSLS <Rds>,<rs2>
     ## LSLS <Rd>,<rs2>,#<imm5>
     input_1 = cpu.r[instr.rs1]
     
     if(instr.isImm):
-        shiftby = instr.imm32 
+        shamt = instr.imm32 
     else:
-        shiftby = (cpu.r[instr.rs2] & 0x0FF)    #lower 8 bits
+        shamt = (cpu.r[instr.rs2] & 0x0FF)    #lower 8 bits
     
-    res = (input_1 << shiftby)
+    res = (input_1 << shamt)
     
     cpu.r[instr.rd]  = mask32(res)
     
     if(instr.setflags):
-        handleFlags_LS(cpu, res, input_1, shiftby)
+       handleFlags_LS(cpu, res, input_1, shamt, shtype="LSL")
    
     return 
-
 def LSR(instr: INSTRUCTION, cpu: CPU):
     #LSRS <Rds>,<rs2>
     # LSRS <Rd>,<rs2>,#<imm5>
     input_1 = cpu.r[instr.rs1]
     
     if(instr.isImm):
-        shiftby = instr.imm32         #imm32 have the decoded shift amount like LSR r0, r1, #32
+        shamt = instr.imm32         #imm32 have the decoded shift amount like LSR r0, r1, #32
     else:
-        shiftby = (cpu.r[instr.rs2] & 0x0FF)    #lower 8 bits
+        shamt = (cpu.r[instr.rs2] & 0x0FF)    #lower 8 bits
     
-    res = (input_1 >> shiftby)
+    res = (input_1 >> shamt)
     
     cpu.r[instr.rd]  = mask32(res)
     
     if(instr.setflags):
-        handleFlags_LS(cpu, res, input_1, shiftby, shiftLeft=False)
+       handleFlags_LS(cpu, res, input_1, shamt, shtype="LSR")
    
     return
-
 def ASR(instr: INSTRUCTION, cpu: CPU):
     #ASRS <Rds>,<rs2>
     # ASRS <Rd>,<rs2>,#<imm5>
     input_1 = cpu.r[instr.rs1]  #assuming input_1 stored as unsigned integer 
     
     if(instr.isImm):
-        shiftby = instr.imm32       
+        shamt = instr.imm32       
     else:
-        shiftby = (cpu.r[instr.rs2] & 0x0FF)    #lower 8 bits
-    
+        shamt = (cpu.r[instr.rs2] & 0x0FF)    #lower 8 bits
     #sign before shifting nad leave it to python 
     input_1 = toSigned32(input_1)
         
-    res = mask32((input_1 >> shiftby))
-      
-         
+    res = mask32((input_1 >> shamt))
+    
     cpu.r[instr.rd] = res 
     
     #inplace handling flags
     if(instr.setflags):
-        #flag update N&Z only
-        set_nz(cpu, res)
-        if(0<shiftby<32):                  
-            cpu.C = bool((input_1>>(shiftby-1)) & 1)
-        elif(shiftby>=32):
-            cpu.C =  bool(input_1& 0x8000_0000)
+       handleFlags_LS(cpu, res, input_1, shamt, shtype="ASR")
         
     return
-
-#RORS R0, R1, no immdiate expected
 def ROR(instr: INSTRUCTION, cpu: CPU):
     #RORS <Rds>,<rs2>
     input_1 = cpu.r[instr.rs1]
-    shiftby = (cpu.r[instr.rs2] & 0x0FF)    #lower 8 bits
+    shamt = (cpu.r[instr.rs2] & 0x0FF)    #lower 8 bits
     res = input_1
-    for i in range(shiftby):        
+    for i in range(shamt%32):        
         bit_0 = res & 0x0000_0001 #get bit 0
-        res = res >> 1            #shift R one bit
+        res = res >> 1            #shift right one bit
         if(bit_0 == 1):
-            res = res | 0x8000_0000 # set MST to 1
-        #if bit_0 is zero, no need to handle it's already done by pythone
-
+            res = res | 0x8000_0000 # set MSB to 1
+        
     cpu.r[instr.rd]  = mask32(res)
      
     if(instr.setflags):
-       #flag update N&Z only
-       set_nz(cpu, res)
-       cpu.C = bool (res & 0x8000_0000) if (not shiftby==0) else cpu.C #change only when shift not zero
-    
+       handleFlags_LS(cpu, res, input_1, shamt, shtype="ROR")
     return
-
-
 #----------------------------------- BRANCH ------------------------------------
 def B(instr: INSTRUCTION, cpu: CPU, nxt):
     #cpu.r[15] have the current address
     #B<c> <label>
-    jump = False
+    jump = False    #default
     if(instr.condition==0b0000): #BEQ : Equal?
         if(cpu.Z==True):
             jump = True;
@@ -426,26 +355,20 @@ def B(instr: INSTRUCTION, cpu: CPU, nxt):
     else:  #ERROR CONDITION NOT FOUND    
         raise AlUExceptoin("UNDEFINED")
     if(jump):
-        nxt =mask32(cpu.r[15]+ instr.imm32 + 4)     #nxt PC
+        nxt =mask32(cpu.r[15] + 4 + instr.imm32)     #nxt PC
         instr.branch_taken = True                   #branch taken
     #if branch not taken, no change
-
-        
     return nxt
-
 def BL(instr: INSTRUCTION, cpu: CPU, nxt):
-    
+    #BL label (32-bit, size=4)
     #set the return address, bit0 is set, convention and indicator of thumb state
-    #LR ar cpu.r[14] = (current Address(PC) + 4) | 1
+    #LR at cpu.r[14] = (current Address(PC) + 4) | 1
     cpu.r[14] = mask32((cpu.r[15]+ 4) | 1)
-    
-    #nxt
-    nxt = mask32(cpu.r[15] + 4 + instr.imm32) #next instruction address
+    nxt = mask32(cpu.r[15] + 4 + instr.imm32) #next instruction address +4 because LB is 32 bit size instruction
     #branch always taken
     instr.branch_taken = True
     
     return nxt
-   
 def BX(instr: INSTRUCTION, cpu: CPU, nxt):
     # BX <rs1>
     addrs = cpu.r[instr.rs1]
@@ -454,27 +377,25 @@ def BX(instr: INSTRUCTION, cpu: CPU, nxt):
         instr.branch_taken = True          #branch taken
     else: #ERROR, LR indicates different state, not handled
          raise AlUExceptoin("INVSTATE")  
-    
+
     return nxt
-    
 def BLX(instr: INSTRUCTION, cpu: CPU, nxt):
     # BLX <rs1>
     addrs = cpu.r[instr.rs1]    #address of next instruction
     if(addrs & 0x0000_0001):#LSB is 1, state Thumb
         nxt = mask32(addrs &0xFFFF_FFFE)    #set bit_0 to 0
+        #LR at cpu.r[14] = (current Address(PC) + 2) | 1
+        cpu.r[14] = mask32((cpu.r[15]+ 2) | 1)  #return address
         instr.branch_taken = True           #branch taken
     else:#EXCEPTION
         raise AlUExceptoin("INVSTATE")
-    #LR at cpu.r[14] = (current Address(PC) + 2) | 1
-    cpu.r[14] = mask32((cpu.r[15]+ 2) | 1)  #return address
+    
     
     return nxt
-
 #------------------------------------- Sign Extention ---------------------------
 def SXTB(instr: INSTRUCTION, cpu: CPU):
     #SXTB <rd>,<rs1>
     val = cpu.r[instr.rs1]
-    
     #is signed at bit 7
     if((val>>7)&1):#negative
         val = (val | 0xFFFF_FF00)   #sign negative extneded the upper 24 bits 
@@ -486,7 +407,6 @@ def SXTB(instr: INSTRUCTION, cpu: CPU):
 def SXTH(instr: INSTRUCTION, cpu: CPU):
     #SXTh <rd>,<rs1>
     val = cpu.r[instr.rs1]
-    
     #is signed at bit 15
     if((val>>15)&1):#negative
         val = (val | 0xFFFF_0000)   #sign negative extneded the upper 16 bits 
@@ -496,18 +416,15 @@ def SXTH(instr: INSTRUCTION, cpu: CPU):
     cpu.r[instr.rd] = mask32(val)
    
     return 
-
 def UXTB(instr: INSTRUCTION, cpu: CPU):
     #UXTB <rd>,<rs1>
     cpu.r[instr.rd] = mask32((cpu.r[instr.rs1] & 0x0000_00FF))  #Zero extneded the upper 24 bits
-   
     return 
 def UXTH(instr: INSTRUCTION, cpu: CPU):
     #UXTH <rd>,<rs1>
-    cpu.r[instr.rd] = mask32((cpu.r[instr.rs1] & 0x0000_FFFF))  #Zero extneded the upper 24 bits
+    cpu.r[instr.rd] = mask32((cpu.r[instr.rs1] & 0x0000_FFFF))  #Zero extneded the upper 16 bits
    
     return
-
 #-------------------------------------     reverse    ---------------------------------------
 def REV(instr: INSTRUCTION, cpu: CPU):
     # REV <rd>,<rs1>
@@ -517,9 +434,7 @@ def REV(instr: INSTRUCTION, cpu: CPU):
         res = res << 8
         res = ((val& 0x0000_00FF)  | res )
         val = val >> 8
-        
     cpu.r[instr.rd] = mask32(res)
-    
     return 
 
 def NOP():
@@ -541,8 +456,9 @@ def handleFlags_ADD(cpu: CPU, num1, num2, carry_in=0):
     res = mask32(res)
     cpu.N = bool(res & 0x80000000)     #is negative? 1:0
     cpu.Z = (res==0)             #is Zero
-    # overflow when both same signs and res is different sign
-    cpu.V = ((num1 & 0x80000000)==(num2 & 0x80000000)) and ((res & 0x80000000)!=(num1 & 0x80000000))
+    #is out or range
+    signed_sum = toSigned32(num1) + toSigned32(num2) + carry_in
+    cpu.V = (signed_sum < -0x80000000) or (signed_sum > 0x7FFFFFFF)
     return
 def handleFlags_SUB(cpu: CPU, num1, num2, borrow=0):
     diff = num1 - num2 - borrow
@@ -555,32 +471,30 @@ def handleFlags_SUB(cpu: CPU, num1, num2, borrow=0):
     cpu.V = (signed_diff < -0x8000_0000) or (signed_diff > 0x7FFF_FFFF)
     
  #handle floag for LSL, LSR    
-def handleFlags_LS(cpu: CPU, res, num, shift, shiftLeft=1):
-    res = mask32(res)
-    cpu.N = bool(res & 0x80000000)     #is negative? 1:0
-    cpu.Z = (res==0)             #is Zero
-   
+def handleFlags_LS(cpu: CPU, res, input_1, shamt, shtype):
+   #update N&Z
+   set_nz(cpu, res)
    #handling C flag
-   #shift to left
-    if(shiftLeft):
-        if(0<shift<32):
-            cpu.C = bool((num>>(32-shift)) & 1) 
-        elif(shift==32):
-            cpu.C = bool(num&0x01)
-        elif(shift > 32):
-            cpu.C = False;
-    #shifting to Right
-    else:
-        if(0<shift<32):
-            cpu.C = bool((num>>(shift-1)) & 1)
-        elif(shift==32):
-            cpu.C =  bool(num & 0x8000_0000)
-        elif(shift > 32):
-            cpu.C = False
-    #no change when shift =0. cpu.V no need to update
-            
+   if shtype == "LSL":
+        cpu.C = bool(res & 0x1_0000_0000) #BIT 32 in the result
+   elif shtype == "LSR":
+       if shamt < 32:
+           cpu.C = bool((input_1 >> (shamt - 1)) & 1)# last bit kick out of res
+       elif shamt == 32:
+           cpu.C = bool(input_1 & 0x8000_0000)
+       else:
+           cpu.C = False
+   elif shtype == "ASR":
+       if shamt < 32:
+           cpu.C = bool((input_1 >> (shamt - 1)) & 1)
+       else:
+           cpu.C = bool(input_1 & 0x8000_0000)
+   elif shtype == "ROR":
+        cpu.C = bool(res & 0x8000_0000)
+   #no change when shift =0. cpu.V no need to update
+   return        
 def set_nz(cpu: CPU, x):
-    mask32(x)
+    x = mask32(x)
     cpu.N = x >> 31
     cpu.Z = int(x == 0)
     return
@@ -601,7 +515,7 @@ def set_nz(cpu: CPU, x):
     
 #     return 
 # def REVSH(instr: INSTRUCTION, cpu: CPU):
-#     #reverse lower 2 bytes and upper 2 bytes 
+#     #reverse lower 2 bytes only 
 #     val = mask32(cpu.r[instr.rs1])
 #     res = 0x0000_0000
 #     #lower 16 bits
