@@ -66,3 +66,9 @@
 - Wrote four assembly regression tests with prebuilt dumps and expected results for trace toggling, a memory dump crossing a mapped boundary, seeded random output, and cycle counting.
 - Wrote the C and hand-written Thumb and RV32I implementations for summing sixteen 64-bit integers. Measured code size and executed instructions for all four versions and CPI for the Thumb versions on both cores. Consolidated the four benchmarks into the team comparison report.
 - Documented a discrepancy between refiss and the handout for `STMIA` base-register writeback.
+
+  ### Yousef Bawahab (memeber B)
+  - wrote fib function in thumb and risc_v both handwritten and compiled.
+  - Measured and analyzed code size, INSTRET, cycle counts, and CPI, and documented the Fibonacci comparison results
+  - Adding reflection on the questions in section 9 in the handout. 
+  - Contributed to the bonus hospital registration program, focusing on patient registration and queue management.
