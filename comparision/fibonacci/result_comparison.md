@@ -34,7 +34,7 @@
 | Compiled INSTRET | 17,596 | 13,377 |
 | **Analysis** | The extra comparison instruction results in an additional instruction per function invocation. Across 1,973 invocations, this results in 1,973 additional retired instructions in the handwritten thumb. | Combining comparison and branching saves 1,973 instructions in all function invocations. However, the handwritten Thumb executes 23.80% fewer instructions than handwritten RV32I, because of use of PUSH and POP. The compiled RV32I implementation executes 23.98% fewer instructions than compiled Thumb|
 | **3. Compiler optimization and recursive function calls** | The handwritten implementation uses two `BL` instructions per non-base case. Each `BL` occupies 4 bytes and excute as one instruction. | The handwritten implementation uses two `call` per non-base case. Each expands into `AUIPC` and `JALR` |
-| Recursive call sequence (excerpt) | `SUBS R0, R4, #1` | `addi a0, a0, -1` |
+| Recursive call sequence  | `SUBS R0, R4, #1` | `addi a0, a0, -1` |
 | | `BL fib` | `call fib` |
 | Machine instructions per sequence | 2 instructions | 3 instructions |
 | Sequence size | 6 bytes | 12 bytes |
