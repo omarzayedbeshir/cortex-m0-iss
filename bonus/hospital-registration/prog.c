@@ -167,9 +167,43 @@ static void list_patients(void) {
     }
 }
 
+static void print_counts(const char *label, const int counts[]) {
+    iss_puts(label);
+    iss_puts(": waiting ");
+    iss_putint(counts[WAITING]);
+    iss_puts(", in care ");
+    iss_putint(counts[IN_CARE]);
+    iss_puts(", discharged ");
+    iss_putint(counts[DISCHARGED]);
+    iss_putchar('\n');
+}
+
 static void print_summary(void) {
-    /* TODO: Count waiting, in-care and discharged visits by department.
-       Print department counts and a total for the registry. */
+    int total[DISCHARGED + 1];
+    total[WAITING] = 0;
+    total[IN_CARE] = 0;
+    total[DISCHARGED] = 0;
+
+    for (int department = 0; department < DEPARTMENT_COUNT; ++department) {
+        int counts[DISCHARGED + 1];
+        counts[WAITING] = 0;
+        counts[IN_CARE] = 0;
+        counts[DISCHARGED] = 0;
+
+        for (int index = 0; index < visit_count; ++index) {
+            const struct Visit *visit = &visits[index];
+            if (visit->department == department) {
+                ++counts[visit->status];
+            }
+        }
+
+        print_counts(departments[department], counts);
+        for (int status = WAITING; status <= DISCHARGED; ++status) {
+            total[status] += counts[status];
+        }
+    }
+
+    print_counts("All departments", total);
 }
 
 static void print_menu(void) {
