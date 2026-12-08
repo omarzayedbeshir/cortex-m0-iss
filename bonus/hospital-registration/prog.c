@@ -169,13 +169,45 @@ static int first_in_queue(int department) {
 }
 
 static void call_next_patient(void) {
-    /* TODO: Ask for a department, select the next visit, and mark it IN_CARE.
-       Show the visit or report an empty queue. */
+    // get departmen
+    int department = ask_department();
+    if (department < 0) {
+        return;
+    }
+
+    //get the patient with higher priorty
+    int index = first_in_queue(department);
+    if (index < 0) {
+        iss_puts("No waiting patients in ");
+        iss_puts(departments[department]);
+        iss_puts(".\n");
+        return;
+    }
+
+    // patient to IN_CARE 
+    visits[index].status = IN_CARE;
+    //show theri info
+    iss_puts("Calling next patient:\n");
+    print_visit(index);
 }
 
 static void discharge_patient(void) {
-    /* TODO: Look up the requested visit and allow discharge if it is IN_CARE.
-       Set its status to DISCHARGED and display the updated visit. */
+    // look for existing visit by id
+    int index = ask_visit();
+    if (index < 0) {
+        return;
+    }
+
+    // check status is in_care
+    if (visits[index].status != IN_CARE) {
+        iss_puts("Visit is not currently in care.\n");
+        return;
+    }
+
+    // update status to DISCHARGED
+    visits[index].status = DISCHARGED;
+    iss_puts("Discharged patient:\n");
+    print_visit(index);
 }
 
 /* Display and menu */
