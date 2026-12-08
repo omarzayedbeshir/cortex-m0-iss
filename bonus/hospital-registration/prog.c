@@ -1,0 +1,153 @@
+/* ===== CSCE 2303 bare-metal runtime: leave this block unchanged =====
+ * No headers, standard library, libgcc, heap, or operating system.
+ * ARM AAPCS passes arguments/results in r0-r3, matching the course SVC ABI.
+ * Naked wrappers contain only basic assembly; the SVC preserves other registers.
+ */
+#define ISS_CALL __attribute__((naked, noinline, unused)) static
+ISS_CALL void iss_putchar(int byte)                     { __asm volatile("svc #0x10\n bx lr"); }
+ISS_CALL void iss_puts(const char *text)                 { __asm volatile("svc #0x11\n bx lr"); }
+ISS_CALL void iss_putint(int value)                     { __asm volatile("svc #0x12\n bx lr"); }
+ISS_CALL void iss_puthex(unsigned value)                { __asm volatile("svc #0x13\n bx lr"); }
+ISS_CALL int iss_getchar(void)                          { __asm volatile("svc #0x14\n bx lr"); }
+ISS_CALL int iss_getint(void)                           { __asm volatile("svc #0x15\n bx lr"); }
+ISS_CALL int iss_read(int fd, void *buf, unsigned n)     { __asm volatile("svc #0x22\n bx lr"); }
+ISS_CALL int iss_write(int fd, const void *buf, unsigned n) { __asm volatile("svc #0x23\n bx lr"); }
+__attribute__((naked, noreturn)) static void iss_exit(int status) {
+    __asm volatile("svc #0x00\n1: b 1b");
+}
+#undef ISS_CALL
+extern unsigned char __bss_start__[], __bss_end__[];
+int main(void);
+__attribute__((noreturn)) void _start(void) {
+    /* The dump loader places .data at its RAM address; clear .bss here. */
+    for (unsigned char *p = __bss_start__; p < __bss_end__; ++p) *p = 0;
+    iss_exit(main());
+}
+__attribute__((section(".vectors"), used))
+static void *const vectors[2] = { (void *)0x20040000, (void *)_start };
+/* ===== end of runtime block: write your program below ===== */
+
+enum {
+    MAX_VISITS = 32,
+    MAX_NAME = 31,
+    LINE_SIZE = 64,
+    DEPARTMENT_COUNT = 3,
+    PRIORITY_COUNT = 2
+};
+
+enum LineStatus {
+    LINE_OK,
+    LINE_INVALID,
+    LINE_END
+};
+
+enum VisitStatus {
+    WAITING,
+    IN_CARE,
+    DISCHARGED
+};
+
+struct Visit {
+    char name[MAX_NAME + 1];
+    int age;
+    int department;
+    int priority;
+    enum VisitStatus status;
+};
+
+/* Visit IDs start at 1. Array indices and department indices start at 0. */
+static struct Visit visits[MAX_VISITS];
+static int visit_count;
+
+static const char *const departments[DEPARTMENT_COUNT] = {
+    "General", "Pediatrics", "Orthopedics"
+};
+
+static const char *const priorities[PRIORITY_COUNT] = {
+    "Routine", "Expedited"
+};
+
+/* Input helpers */
+
+static enum LineStatus read_line(char line[LINE_SIZE]) {
+    /* TODO: Read an answer with iss_getchar. Handle CRLF, EOF and long lines.
+       Consume the entire line even if the answer cannot fit in the buffer. */
+    return LINE_END;
+}
+
+static int ask_number(const char *prompt, int minimum, int maximum) {
+    /* TODO: Prompt until the answer is a whole number in range or input ends.
+       Check the range while parsing so a long number cannot overflow. */
+    return -1;
+}
+
+static int ask_name(char name[MAX_NAME + 1]) {
+    /* TODO: Read a nonempty name of at most MAX_NAME printable characters.
+       Trim surrounding whitespace. Return 1 on success or 0 at EOF. */
+    return 0;
+}
+
+static int ask_department(void) {
+    /* TODO: Print the numbered department list and return its selected array
+       index, or -1 on EOF. */
+    return -1;
+}
+
+static int ask_visit(void) {
+    /* TODO: Read an existing visit ID and return its array index.
+       Handle an empty registry or EOF by returning -1. */
+    return -1;
+}
+
+/* Registration and queue */
+
+static void register_patient(void) {
+    /* TODO: Read the name, age, department and desk-assigned priority.
+       Add a WAITING visit and print its ID after all fields are accepted.
+       Handle a full registry or EOF during registration. */
+}
+
+static int first_in_queue(int department) {
+    /* TODO: Find a WAITING visit in this department. Prefer expedited visits
+       and break ties by earliest registration. Return -1 if none are waiting. */
+    return -1;
+}
+
+static void call_next_patient(void) {
+    /* TODO: Ask for a department, select the next visit, and mark it IN_CARE.
+       Show the visit or report an empty queue. */
+}
+
+static void discharge_patient(void) {
+    /* TODO: Look up the requested visit and allow discharge if it is IN_CARE.
+       Set its status to DISCHARGED and display the updated visit. */
+}
+
+/* Display and menu */
+
+static void print_visit(int index) {
+    /* TODO: Print the visit ID, name, age, department, priority and status. */
+}
+
+static void find_patient(void) {
+    /* TODO: Ask for a visit and print it when the lookup succeeds. */
+}
+
+static void list_patients(void) {
+    /* TODO: Print visits in registration order. Handle an empty registry. */
+}
+
+static void print_summary(void) {
+    /* TODO: Count waiting, in-care and discharged visits by department.
+       Print department counts and a total for the registry. */
+}
+
+static void print_menu(void) {
+    /* TODO: Show actions 1 through 6 and the option to exit with 0. */
+}
+
+int main(void) {
+    /* TODO: Print a welcome, then loop over the menu and dispatch actions.
+       Exit the loop when the operator chooses 0 or stdin reaches EOF. */
+    return 1;
+}
