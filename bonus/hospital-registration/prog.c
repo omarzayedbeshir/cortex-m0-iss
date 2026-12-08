@@ -149,7 +149,10 @@ static void print_visit(int index) {
 }
 
 static void find_patient(void) {
-    /* TODO: Ask for a visit and print it when the lookup succeeds. */
+    int index = ask_visit();
+    if (index >= 0) {
+        print_visit(index);
+    }
 }
 
 static void list_patients(void) {
