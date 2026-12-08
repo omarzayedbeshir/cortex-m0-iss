@@ -4,14 +4,17 @@
 stubs with implementation notes. The team will implement the program below the
 runtime marker.
 
-## Team tasks
+## Function assignments
 
-- **Input** covers line reading, number and name validation, and selecting
-  departments and visit IDs.
-- **Registration and queue** covers creating visits, calling the next patient,
-  and enforcing the Waiting → In care → Discharged transitions.
-- **Display and menu** covers visit lookups, listings, department totals, and
-  the menu loop that connects the features.
+| Member | Responsibility | Functions |
+| --- | --- | --- |
+| Member A | Read and validate user input | `read_line`, `ask_number`, `ask_name`, `ask_department`, `ask_visit` |
+| Member B | Register visits and manage the patient queue | `register_patient`, `first_in_queue`, `call_next_patient`, `discharge_patient` |
+| Member C | Display visits, report totals, and connect the menu | `print_visit`, `find_patient`, `list_patients`, `print_summary`, `print_menu`, `main` |
+
+Member B uses Member A's input helpers and Member C's `print_visit`.
+Member C connects the completed actions in `main`. Keep the scaffold's function
+signatures and return conventions so everyone can work in parallel.
 
 ## Build and verify
 
