@@ -102,15 +102,70 @@ static int ask_visit(void) {
 /* Registration and queue */
 
 static void register_patient(void) {
-    /* TODO: Read the name, age, department and desk-assigned priority.
-       Add a WAITING visit and print its ID after all fields are accepted.
-       Handle a full registry or EOF during registration. */
+    //check capacity
+    if (visit_count >= MAX_VISITS) {
+        iss_puts("Visit registry is full.\n");
+        return;
+    }
+    //get name
+    char name[MAX_NAME + 1];
+    if (!ask_name(name)) {
+        return;
+    }
+    //get age
+    int age = ask_number("Age (0-130): ", 0, 130);
+    if (age < 0) {
+        return;
+    }
+    //get department
+    int department = ask_department();
+    if (department < 0) {
+        return;
+    }
+
+    iss_puts("Priority (1. Routine, 2. Expedited)\n");
+    int priority_choice = ask_number("Priority (1-2): ", 1, PRIORITY_COUNT);
+    if (priority_choice < 0) {
+        return;
+    }
+
+    struct Visit* visit = &visits[visit_count];
+    int i = 0;
+    while (name[i] != '\0') {
+        visit->name[i] = name[i];
+        ++i;
+    }
+    //null terminator
+    visit->name[i] = '\0';
+
+    visit->age = age;
+    visit->department = department;
+    visit->priority = priority_choice - 1;
+    visit->status = WAITING;
+
+    ++visit_count;
+
+    iss_puts("Registered visit #");
+    iss_putint(visit_count);
+    iss_putchar('\n');
 }
 
 static int first_in_queue(int department) {
-    /* TODO: Find a WAITING visit in this department. Prefer expedited visits
-       and break ties by earliest registration. Return -1 if none are waiting. */
-    return -1;
+    int best_index = -1;
+    int best_priority = -1;
+
+    for (int index = 0; index < visit_count; ++index) {
+        const struct Visit* visit = &visits[index];
+        if (visit->department == department && visit->status == WAITING) {
+            //ignore when priority equal
+            if (visit->priority > best_priority) {
+                best_priority = visit->priority;
+                best_index = index;
+            }
+        }
+    }
+
+    return best_index;
 }
 
 static void call_next_patient(void) {
