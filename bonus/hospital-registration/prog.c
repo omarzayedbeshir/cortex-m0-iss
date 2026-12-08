@@ -126,7 +126,26 @@ static void discharge_patient(void) {
 /* Display and menu */
 
 static void print_visit(int index) {
-    /* TODO: Print the visit ID, name, age, department, priority and status. */
+    const char *const status_names[] = {
+        [WAITING] = "Waiting",
+        [IN_CARE] = "In care",
+        [DISCHARGED] = "Discharged"
+    };
+    const struct Visit *visit = &visits[index];
+
+    iss_putchar('#');
+    iss_putint(index + 1);
+    iss_puts(" | ");
+    iss_puts(visit->name);
+    iss_puts(" | Age ");
+    iss_putint(visit->age);
+    iss_puts(" | ");
+    iss_puts(departments[visit->department]);
+    iss_puts(" | ");
+    iss_puts(priorities[visit->priority]);
+    iss_puts(" | ");
+    iss_puts(status_names[visit->status]);
+    iss_putchar('\n');
 }
 
 static void find_patient(void) {
