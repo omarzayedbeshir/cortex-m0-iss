@@ -207,7 +207,14 @@ static void print_summary(void) {
 }
 
 static void print_menu(void) {
-    /* TODO: Show actions 1 through 6 and the option to exit with 0. */
+    iss_puts("\n"
+             "1. Register patient\n"
+             "2. Call next patient\n"
+             "3. Find visit\n"
+             "4. Discharge patient\n"
+             "5. List visits\n"
+             "6. Department summary\n"
+             "0. Exit\n");
 }
 
 int main(void) {
