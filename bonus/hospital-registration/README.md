@@ -24,8 +24,8 @@ From the repository root, build with the course helper and GNU Arm tools on PATH
 python3 csce2303-m0-iss-student-v1.1/tools/build_dump.py bonus/hospital-registration/prog.c
 ```
 
-The starter compiles and returns status 1 until the menu is implemented. For
-the completed bonus, check that the team's implementation meets the 300-line
-C requirement. Run the same dump and scripted input on `iss.py` and refiss v1.1.
+The starter compiles. While `ask_number` is still a stub, the menu treats its
+return value as EOF and exits. For the completed bonus, check that the team's
+implementation meets the 300-line C requirement. Run the same dump and scripted input on `iss.py` and refiss v1.1.
 Use fictional visits to test priority ordering, visits with equal priority,
 invalid input, a full registry, and EOF partway through registration.

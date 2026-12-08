@@ -218,7 +218,37 @@ static void print_menu(void) {
 }
 
 int main(void) {
-    /* TODO: Print a welcome, then loop over the menu and dispatch actions.
-       Exit the loop when the operator chooses 0 or stdin reaches EOF. */
-    return 1;
+    iss_puts("Hospital registration desk\n");
+
+    for (;;) {
+        print_menu();
+        int choice = ask_number("Choice: ", 0, 6);
+        if (choice <= 0) {
+            break;
+        }
+
+        switch (choice) {
+        case 1:
+            register_patient();
+            break;
+        case 2:
+            call_next_patient();
+            break;
+        case 3:
+            find_patient();
+            break;
+        case 4:
+            discharge_patient();
+            break;
+        case 5:
+            list_patients();
+            break;
+        case 6:
+            print_summary();
+            break;
+        }
+    }
+
+    iss_puts("Session ended.\n");
+    return 0;
 }
