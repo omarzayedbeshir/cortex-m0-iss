@@ -156,7 +156,15 @@ static void find_patient(void) {
 }
 
 static void list_patients(void) {
-    /* TODO: Print visits in registration order. Handle an empty registry. */
+    if (visit_count == 0) {
+        iss_puts("No registered visits.\n");
+        return;
+    }
+
+    iss_puts("Visits in registration order\n");
+    for (int index = 0; index < visit_count; ++index) {
+        print_visit(index);
+    }
 }
 
 static void print_summary(void) {
