@@ -1,11 +1,15 @@
-# Compare function sizes
+# Popcount32 bonus results
 
-Run from the repository root.
+Measured on Cortex-M0 with GNU Arm GCC 10.2.1 at `-O2`.
 
-```sh
-arm-none-eabi-as -mcpu=cortex-m0 -mthumb bonus/omar-popcount32/omar_popcount32_gcc_o2.s -o /tmp/popcount-gcc.o
-arm-none-eabi-as -mcpu=cortex-m0 -mthumb bonus/omar-popcount32/omar_popcount32_thumb.s -o /tmp/popcount-thumb.o
-arm-none-eabi-nm -S /tmp/popcount-gcc.o /tmp/popcount-thumb.o
-```
+| Input | Handwritten Thumb instructions | GCC instructions |
+| --- | ---: | ---: |
+| `0x00000000` | 4 | 5 |
+| `0x80000000` | 9 | 166 |
+| `0xFFFFFFFF` | 133 | 166 |
 
-The second column for `popcount32` is its size in hex bytes.
+**Function size** — 18 bytes for handwritten Thumb, 22 bytes for GCC.
+
+I assembled both versions and ran `arm-none-eabi-nm -S` on the object files.
+The second column on the `popcount32` line gives the function size in hex.
+I counted the instructions executed inside `popcount32` using the simulator trace.

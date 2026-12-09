@@ -18,6 +18,8 @@ _start:
         movs    r0, #0
         svc     #0x00 @ EXIT
 
+        @ I used the bit-counting trick below to optimise this implementation.
+        @ https://graphics.stanford.edu/~seander/bithacks.html#CountBitsSetKernighan
         .global popcount32
         .type   popcount32, %function
         .thumb_func
