@@ -72,3 +72,9 @@
   - Measured and analyzed code size, INSTRET, cycle counts, and CPI, and documented the Fibonacci comparison results
   - Adding reflection on the questions in section 9 in the handout. 
   - Contributed to the bonus hospital registration program, focusing on patient registration and queue management.
+
+   ### Mohammed Al-Kaf (memeber A)
+  - wrote count_chars (string length) and bubble sort programs in RISCV and Thumb, and compare it with compiled c -02 versions_.
+  - Analyze the results of comparison:	RISCV VS thumb, hand-written vs compiled, size, executed instructions, CPI and cycles. 
+  - Individual Reflection required in section 9 in the handout. 
+  - Contributed to the bonus hospital registration program, focusing on input handling, overflow-safe integer parsing, and string validation.

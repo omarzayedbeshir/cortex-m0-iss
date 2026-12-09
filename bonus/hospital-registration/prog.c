@@ -70,33 +70,176 @@ static const char *const priorities[PRIORITY_COUNT] = {
 /* Input helpers */
 
 static enum LineStatus read_line(char line[LINE_SIZE]) {
-    /* TODO: Read an answer with iss_getchar. Handle CRLF, EOF and long lines.
-       Consume the entire line even if the answer cannot fit in the buffer. */
-    return LINE_END;
+    int length = 0;
+    int overflow = 0;
+
+    for (;;) {
+        int ch = iss_getchar();
+        if (ch < 0) {
+            if (length == 0 && !overflow) {
+                return LINE_END;
+            }
+            line[length] = '\0';
+            return overflow ? LINE_INVALID : LINE_OK;
+        }
+
+        if (ch == '\r') {
+            continue;
+        }
+
+        if (ch == '\n') {
+            line[length] = '\0';
+            return overflow ? LINE_INVALID : LINE_OK;
+        }
+
+        if (length < LINE_SIZE - 1) {
+            line[length++] = (char)ch;
+        }
+        else {
+            overflow = 1;
+        }
+    }
 }
 
-static int ask_number(const char *prompt, int minimum, int maximum) {
-    /* TODO: Prompt until the answer is a whole number in range or input ends.
-       Check the range while parsing so a long number cannot overflow. */
-    return -1;
+static int ask_number(const char* prompt, int minimum, int maximum) {
+    char line[LINE_SIZE];
+
+    for (;;) {
+        iss_puts(prompt);
+        enum LineStatus status = read_line(line);
+        if (status == LINE_END) {
+            return -1;
+        }
+        if (status == LINE_INVALID) {
+            iss_puts("Invalid input.\n");
+            continue;
+        }
+
+        int i = 0;
+        while (line[i] == ' ' || line[i] == '\t') {
+            ++i;
+        }
+
+        if (line[i] < '0' || line[i] > '9') {
+            iss_puts("Please enter a valid number.\n");
+            continue;
+        }
+
+        int value = 0;
+        int valid = 1;
+        while (line[i] >= '0' && line[i] <= '9') {
+            int digit = line[i] - '0';
+            if (value > (maximum - digit) / 10) {
+                valid = 0;
+                break;
+            }
+            value = value * 10 + digit;
+            ++i;
+        }
+
+        if (valid) {
+            while (line[i] == ' ' || line[i] == '\t') {
+                ++i;
+            }
+            if (line[i] != '\0' || value < minimum) {
+                valid = 0;
+            }
+        }
+
+        if (!valid) {
+            iss_puts("Number out of range or invalid.\n");
+            continue;
+        }
+
+        return value;
+    }
 }
 
 static int ask_name(char name[MAX_NAME + 1]) {
-    /* TODO: Read a nonempty name of at most MAX_NAME printable characters.
-       Trim surrounding whitespace. Return 1 on success or 0 at EOF. */
-    return 0;
+    char line[LINE_SIZE];
+
+    for (;;) {
+        iss_puts("Patient name: ");
+        enum LineStatus status = read_line(line);
+        if (status == LINE_END) {
+            return 0;
+        }
+        if (status == LINE_INVALID) {
+            iss_puts("Name is too long.\n");
+            continue;
+        }
+
+        int start = 0;
+        while (line[start] == ' ' || line[start] == '\t') {
+            ++start;
+        }
+
+        int end = start;
+        while (line[end] != '\0') {
+            ++end;
+        }
+        while (end > start && (line[end - 1] == ' ' || line[end - 1] == '\t')) {
+            --end;
+        }
+
+        int len = end - start;
+        if (len == 0) {
+            iss_puts("Name cannot be empty.\n");
+            continue;
+        }
+        if (len > MAX_NAME) {
+            iss_puts("Name exceeds maximum length.\n");
+            continue;
+        }
+
+        int valid = 1;
+        for (int i = start; i < end; ++i) {
+            unsigned char c = (unsigned char)line[i];
+            if (c < 0x20 || c > 0x7E) {
+                valid = 0;
+                break;
+            }
+        }
+        if (!valid) {
+            iss_puts("Name must contain only printable characters.\n");
+            continue;
+        }
+
+        for (int i = 0; i < len; ++i) {
+            name[i] = line[start + i];
+        }
+        name[len] = '\0';
+        return 1;
+    }
 }
 
 static int ask_department(void) {
-    /* TODO: Print the numbered department list and return its selected array
-       index, or -1 on EOF. */
-    return -1;
+    iss_puts("Departments:\n");
+    for (int i = 0; i < DEPARTMENT_COUNT; ++i) {
+        iss_putint(i + 1);
+        iss_puts(". ");
+        iss_puts(departments[i]);
+        iss_putchar('\n');
+    }
+
+    int choice = ask_number("Department (1-3): ", 1, DEPARTMENT_COUNT);
+    if (choice < 0) {
+        return -1;
+    }
+    return choice - 1;
 }
 
 static int ask_visit(void) {
-    /* TODO: Read an existing visit ID and return its array index.
-       Handle an empty registry or EOF by returning -1. */
-    return -1;
+    if (visit_count == 0) {
+        iss_puts("No registered visits.\n");
+        return -1;
+    }
+
+    int id = ask_number("Visit ID: ", 1, visit_count);
+    if (id < 0) {
+        return -1;
+    }
+    return id - 1;
 }
 
 /* Registration and queue */
