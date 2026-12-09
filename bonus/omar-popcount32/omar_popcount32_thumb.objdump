@@ -1,0 +1,29 @@
+
+/home/omar/Programming/university/cortex-m0-iss/bonus/omar-popcount32/omar_popcount32_thumb.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00000100 <_start>:
+ 100:	df15      	svc	21
+ 102:	f000 f805 	bl	110 <popcount32>
+ 106:	df12      	svc	18
+ 108:	200a      	movs	r0, #10
+ 10a:	df10      	svc	16
+ 10c:	2000      	movs	r0, #0
+ 10e:	df00      	svc	0
+
+00000110 <popcount32>:
+ 110:	2100      	movs	r1, #0
+ 112:	2800      	cmp	r0, #0
+ 114:	d004      	beq.n	120 <done>
+
+00000116 <count>:
+ 116:	1e42      	subs	r2, r0, #1
+ 118:	3101      	adds	r1, #1
+ 11a:	4010      	ands	r0, r2
+ 11c:	d1fb      	bne.n	116 <count>
+ 11e:	0008      	movs	r0, r1
+
+00000120 <done>:
+ 120:	4770      	bx	lr
