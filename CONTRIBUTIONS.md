@@ -61,11 +61,14 @@
 ## Final
 
 ### Omar Zayed (member C)
-- Implemented the `CYCLES` service and completed cycle accounting for Cortex-M0 and Cortex-M0+, including CPU-specific taken-branch penalties, the extra cycle for `BL`, and the one-cycle cost of each SVC.
-- Implemented the debugging services `TRACE_ON`, `TRACE_OFF`, `DUMP_MEM`, and `RAND`, including repeatable random sequences through `--seed`.
-- Wrote four assembly regression tests with prebuilt dumps and expected results for trace toggling, a memory dump crossing a mapped boundary, seeded random output, and cycle counting.
-- Wrote the C and hand-written Thumb and RV32I implementations for summing sixteen 64-bit integers. Measured code size and executed instructions for all four versions and CPI for the Thumb versions on both cores. Consolidated the four benchmarks into the team comparison report.
-- Documented a discrepancy between refiss and the handout for `STMIA` base-register writeback.
+
+- Implemented the `CYCLES` service and completed Cortex-M0 and Cortex-M0+ cycle accounting, including taken branches, `BL`, and SVC timing.
+- Implemented `TRACE_ON`, `TRACE_OFF`, `DUMP_MEM`, and seeded `RAND`. Added assembly regression tests with expected results for trace toggling, memory-dump boundaries, seeded output, and cycle counting.
+- Wrote the C baseline and handwritten Thumb and RV32I versions of the 64-bit sum benchmark. Measured function size, executed instructions, and Thumb CPI, then consolidated all four benchmarks in the [team comparison report](comparision/team_report.md).
+- Wrote the hospital program scaffold, visit display, lookup, listing, department summary, and menu loop. Fixed the final build blockers and documented a [sample session for both simulators](bonus/hospital-registration/TESTS.md).
+- Implemented and measured the [handwritten Thumb `popcount32` bonus](bonus/omar-popcount32/README.md). It occupied 18 bytes versus 22 bytes for GCC `-O2` and executed fewer instructions on all three reported inputs.
+- Documented three [refiss discrepancies](bonus/omar_refiss_debugging/) involving POP fault ordering, STMIA base-register writeback, and the fault address for a wide instruction fetch.
+- Completed the individual Section 9 reflection.
 
   ### Yousef Bawahab (memeber B)
   - wrote fib function in thumb and risc_v both handwritten and compiled.
