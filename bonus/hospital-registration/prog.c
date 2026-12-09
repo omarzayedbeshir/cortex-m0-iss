@@ -129,11 +129,12 @@ static int ask_number(const char* prompt, int minimum, int maximum) {
         int valid = 1;
         while (line[i] >= '0' && line[i] <= '9') {
             int digit = line[i] - '0';
-            if (value > (maximum - digit) / 10) {
+            /* Menu and visit fields have small bounds, so this fits in int. */
+            value = value * 10 + digit;
+            if (value > maximum) {
                 valid = 0;
                 break;
             }
-            value = value * 10 + digit;
             ++i;
         }
 
@@ -241,6 +242,8 @@ static int ask_visit(void) {
     }
     return id - 1;
 }
+
+static void print_visit(int index);
 
 /* Registration and queue */
 
